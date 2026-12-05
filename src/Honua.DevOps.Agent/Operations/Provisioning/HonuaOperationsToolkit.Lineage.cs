@@ -30,17 +30,7 @@ internal sealed partial class HonuaOperationsToolkit
                     {
                         var requestedVariables = ParseProvisioningVariables(NormalizeToken(stack), variablesJson);
                         requestedEnvironment = (string)requestedVariables["environment"]!;
-                        requestedVariablesDigest = ComputeVariablesDigest(requestedVariables);
-                        if (completed!.Stack == NormalizeToken(stack) && completed.Stack is ("aws-ecs" or "aws-lambda") &&
-                            completed.VariablesDigest != requestedVariablesDigest &&
-                            !requestedVariables.ContainsKey(AwsManagedKeyCustody.InputName) &&
-                            ProvisioningStackCatalog.TryResolve(completed.Stack, out ProvisioningStack? registered) &&
-                            TryResolveSubstrate(out TerraformExactSubstrate? substrate, out _))
-                        {
-                            string root = substrate!.ResolveQualifiedRoot(registered!.TerraformRootName);
-                            AwsManagedKeyCustody.BindInput(root, requestedVariables, completed.Action);
-                            requestedVariablesDigest = ComputeVariablesDigest(requestedVariables);
-                        }
+                        requestedVariablesDigest = ResolveReplayVariablesDigest(NormalizeToken(stack), completed!, requestedVariables);
                     }
                     catch (InvalidOperationException)
                     {
@@ -106,6 +96,22 @@ internal sealed partial class HonuaOperationsToolkit
             confirmed, confirmation, approvalReceiptJson, cancellationToken, pending.PlanToken);
         await WriteEvidenceCopyAsync(path, JsonSerializer.SerializeToUtf8Bytes(pending with { Response = response }), cancellationToken);
         return response;
+    }
+
+    private string ResolveReplayVariablesDigest(string stack, ProvisioningState completed, Dictionary<string, object?> variables)
+    {
+        string digest = ComputeVariablesDigest(variables);
+        if (completed.Stack != stack || stack is not ("aws-ecs" or "aws-lambda") || completed.VariablesDigest == digest ||
+            variables.ContainsKey(AwsManagedKeyCustody.InputName) ||
+            !ProvisioningStackCatalog.TryResolve(stack, out ProvisioningStack? registered) ||
+            !TryResolveSubstrate(out TerraformExactSubstrate? substrate, out _))
+        {
+            return digest;
+        }
+
+        string root = substrate!.ResolveQualifiedRoot(registered!.TerraformRootName);
+        AwsManagedKeyCustody.BindInput(root, variables, completed.Action);
+        return ComputeVariablesDigest(variables);
     }
 
     private sealed record PlanRequestReservation(string RequestDigest, string PlanToken, OperationResponse? Response);

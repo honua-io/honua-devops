@@ -2188,27 +2188,11 @@ internal sealed partial class HonuaOperationsToolkit
                 {
                     return contractRefusal;
                 }
-                if (operatorContract!.KeyCustody != admission.Custody)
+                OperationResponse? bindingRefusal = ValidateAppliedOperatorContract(operatorContract!,
+                    (admission.Custody, receipt.OutputContractDigest), steps);
+                if (bindingRefusal is not null)
                 {
-                    return new OperationResponse(
-                        Status: "operator-contract-custody-mismatch",
-                        Summary: "Terraform outputs do not report the exact managed key custody from the reviewed plan.",
-                        Findings: ["No provisioning state or install-handoff authority was recorded."],
-                        Actions: ["Inspect the current Terraform outputs and the approved plan."],
-                        ValidationChecks: ["operator contract failed managed key custody binding"],
-                        Risks: ["The mutation ran, but the subsequently read outputs cannot establish its handoff identity."],
-                        BackendSteps: steps);
-                }
-                if (!string.Equals(operatorContract.ContractDigest, receipt.OutputContractDigest, StringComparison.Ordinal))
-                {
-                    return new OperationResponse(
-                        Status: "operator-contract-receipt-mismatch",
-                        Summary: "The current operator contract does not match the contract recorded by the approved execution.",
-                        Findings: ["No provisioning state or install-handoff authority was recorded."],
-                        Actions: ["Inspect remote state for an intervening deployment before producing a new plan."],
-                        ValidationChecks: ["operator contract failed its execution-receipt digest check"],
-                        Risks: ["The mutation ran, but the subsequently read outputs cannot establish its handoff identity."],
-                        BackendSteps: steps);
+                    return bindingRefusal;
                 }
             }
 
@@ -2360,6 +2344,37 @@ internal sealed partial class HonuaOperationsToolkit
             // the original plan and refuse a second apply. The hourly cleanup sweep removes
             // expired protected plans.
         }
+    }
+
+    private static OperationResponse? ValidateAppliedOperatorContract(
+        OperatorContract contract,
+        (AwsManagedKeyCustody? Custody, string? OutputDigest) expected,
+        List<OperationBackendStep> steps)
+    {
+        if (contract.KeyCustody != expected.Custody)
+        {
+            return new OperationResponse(
+                Status: "operator-contract-custody-mismatch",
+                Summary: "Terraform outputs do not report the exact managed key custody from the reviewed plan.",
+                Findings: ["No provisioning state or install-handoff authority was recorded."],
+                Actions: ["Inspect the current Terraform outputs and the approved plan."],
+                ValidationChecks: ["operator contract failed managed key custody binding"],
+                Risks: ["The mutation ran, but the subsequently read outputs cannot establish its handoff identity."],
+                BackendSteps: steps);
+        }
+        if (!string.Equals(contract.ContractDigest, expected.OutputDigest, StringComparison.Ordinal))
+        {
+            return new OperationResponse(
+                Status: "operator-contract-receipt-mismatch",
+                Summary: "The current operator contract does not match the contract recorded by the approved execution.",
+                Findings: ["No provisioning state or install-handoff authority was recorded."],
+                Actions: ["Inspect remote state for an intervening deployment before producing a new plan."],
+                ValidationChecks: ["operator contract failed its execution-receipt digest check"],
+                Risks: ["The mutation ran, but the subsequently read outputs cannot establish its handoff identity."],
+                BackendSteps: steps);
+        }
+
+        return null;
     }
 
     /// <summary>
