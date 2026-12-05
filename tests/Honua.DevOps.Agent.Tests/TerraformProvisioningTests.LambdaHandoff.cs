@@ -34,7 +34,7 @@ public sealed partial class TerraformProvisioningTests
         var provider = new AwsLambdaRuntimeObservationTests.Reader("valid", facts, endpoint);
         var runner = new LambdaHandoffRunner(new FakeSubstrateRunner
         {
-            TerraformOutputJson = outputsJson,
+            TerraformOutputJson = ProvisioningSubstrateFixtures.WithManagedKeyCustody(outputsJson),
             ExactPlanMetadataJson = ProvisioningSubstrateFixtures.ReadFixture("documents/lambda-exact-plan-metadata.json"),
             ExecReceiptJson = ProvisioningSubstrateFixtures.ReadFixture("documents/lambda-exec-receipt.json")
         }, provider);

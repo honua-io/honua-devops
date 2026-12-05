@@ -117,15 +117,38 @@ public sealed class DeployIdentityContractTests
     }
 
     [Theory]
-    [InlineData("aws-ecs", false)]
-    [InlineData("aws-lambda", true)]
-    public async Task Recommendation_DefaultsRedisOnlyForTheLambdaRuntime(string runtimeKind, bool expectedRedis)
+    [InlineData("aws-ecs", "ecs")]
+    [InlineData("aws-lambda", "lambda")]
+    [InlineData("aws-eks", "eks")]
+    public async Task RecommendationAndIntake_DefaultToPostgreSql(string runtimeKind, string compute)
     {
         using TerraformTestRoot root = new();
         using BackendGateway gateway = ProvisioningSubstrateFixtures.CreateGateway();
         var runtime = ProvisioningSubstrateFixtures.CreateRuntime(root.Path, ExecutionMode.Plan, ExecutionTier.Plan) with { RuntimeKind = runtimeKind };
         HonuaOperationsToolkit toolkit = new(runtime, gateway);
+        var intake = await toolkit.AnalyzeCustomerRequirementsAsync("City portal", "small", "", "", "aws");
         var recommendation = await toolkit.RecommendDeploymentTopologyAsync("dev", false, false, true, "small", "low");
-        Assert.Equal(expectedRedis, recommendation.Topology!.Redis);
+        var expected = new ProvisioningTopology(compute, false, false, false, false);
+        Assert.Equal(expected, intake.Topology);
+        Assert.Equal(expected, recommendation.Topology);
+    }
+
+    [Fact]
+    public async Task RecommendationAndIntake_RefuseExplicitRedisBeforeBackendCalls()
+    {
+        using TerraformTestRoot root = new();
+        using var handler = new TestHttpMessageHandler(_ => TestHttpMessageHandler.JsonOk(new { }));
+        using BackendGateway gateway = ProvisioningSubstrateFixtures.CreateGateway(handler);
+        var runtime = ProvisioningSubstrateFixtures.CreateRuntime(root.Path, ExecutionMode.Plan, ExecutionTier.Plan) with { RuntimeKind = "aws-lambda" };
+        HonuaOperationsToolkit toolkit = new(runtime, gateway);
+        var intake = await toolkit.AnalyzeCustomerRequirementsAsync("City portal", "small", "", "", "aws", enableRedis: true);
+        var recommendation = await toolkit.RecommendDeploymentTopologyAsync("dev", false, false, true, "small", "low", enableRedis: true);
+        foreach (var response in new[] { intake, recommendation })
+        {
+            Assert.Equal("unsupported-redis-topology", response.Status);
+            Assert.Contains("PostgreSQL", response.Summary, StringComparison.Ordinal);
+            Assert.Null(response.Topology);
+        }
+        Assert.Empty(handler.CapturedRequests);
     }
 }

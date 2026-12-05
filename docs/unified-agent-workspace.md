@@ -26,21 +26,36 @@ plus optional `create_scoped_gitops_pull_request` and
 The caller cannot invoke `record_gitops_proposal_decision`, private experimental
 rollback, arbitrary process execution, or any unlisted tool through this bridge.
 
-## ECS, Lambda and native EKS provisioning and authenticated handoff
+## AWS provisioning and authenticated handoff
 
 For the 2026.1 first-install journey, `install_honua` supports ECS-small and
 returns `install-target-unqualified` for Lambda and EKS before any process.
-The host-authorized Lambda/EKS adapters below remain preview implementations;
-they do not qualify those first installs. ECS implementation and offline tests
-also do not establish live release qualification. See the explicit
+The host-authorized Lambda adapter remains a preview. The native EKS adapter
+is available for handling historical state. For ECS live release status, see the
 [rc.2 evidence disposition](ws8-provisioning-acceptance.md#20261-rc2-ecs-small-disposition-2026-10-31).
 
-The provisioning adapters are `aws-ecs`, `aws-lambda` and `aws-eks`, size
-`small`, using `Provisioning/HonuaOperationsToolkit.Provisioning.cs` and the
+The AWS provisioning adapters accept size `small` and use the
 existing exact-plan Terraform substrate. The host selects the runtime through
 `HONUA_DEVOPS_RUNTIME_KIND`; a prompt cannot change that authorization binding.
-ECS uses the `aws` Terraform root, Lambda uses `aws-serverless`, and EKS
-uses `aws-eks-native` to install a native workload into an existing EKS cluster.
+ECS uses the `aws` Terraform root and Lambda uses `aws-serverless`. Both require
+two distinct immutable AWS KMS key ARNs for key-ring wrapping and connection
+encryption. Supply these non-secret references through `variablesJson`:
+
+```json
+{
+  "managed_key_custody": {
+    "key_ring_key_arn": "arn:aws:kms:us-east-1:123456789012:key/11111111-2222-3333-4444-555555555555",
+    "connection_key_arn": "arn:aws:kms:us-east-1:123456789012:key/66666666-7777-8888-9999-aaaaaaaaaaaa"
+  }
+}
+```
+
+For host-managed configuration, place the inner object in
+`honua-managed-key-custody.json` in the selected Terraform root and omit the
+field from the request. The provisioner binds the resolved pair to the
+reviewed plan and compares both operator contract outputs with it after apply.
+A changed pair requires a new plan and approval. Supply admin credentials
+through the host's existing Terraform secret input independently.
 Plan produces a durable provisioning operation, saved-plan
 metadata digest and review challenge. A separate trusted issuer signs approval
 for that exact operation, plan, action, stack and environment. Apply consumes the
@@ -78,11 +93,11 @@ strings, secrets and arbitrary environment overrides remain out of band. This
 requires a matching `honua-iac` root that implements the isolated migration
 profile; it does not establish public artifact availability or live execution.
 
-Native EKS uses the `honua-kubernetes-deployment` runtime profile. Terraform
-outputs describe configured resources and remain unqualified. The exact-plan
-executor seals the actual post-apply state lineage and serial against its
-approved plan and execution receipt; it never predicts a future serial or applies
-a second plan to manufacture qualification. `install_handoff` requires that seal.
+The historical native EKS adapter uses the `honua-kubernetes-deployment`
+runtime profile and the `aws-eks-native` Terraform root. Fresh plan and apply
+return `managed-key-custody-unqualified`. Use the previously reviewed checkout
+for independently approved historical teardown. Handoff of a retained
+installation requires the exact-plan execution seal already recorded for it.
 
 `verify_install_handoff` compares the registered target with fresh read-only AWS
 and Kubernetes observations: cluster API and CA, native Deployment identity,
@@ -93,10 +108,8 @@ probes must also pass. Authority is rechecked after probing; configured output o
 a stored observation alone cannot establish a verified handoff. The GP association
 check verifies its configured identity, not that a GP Job has executed with it.
 
-This workflow requires no Argo installation, CRD or third-party rollout
-controller. Live install, upgrade, failed-upgrade and rollback qualification is
-still outstanding. The implemented observer and contract tests do not establish
-that a customer deployment has completed those workflows.
+The native EKS observer and contract tests cover retained installations.
+Fresh native EKS install, upgrade and rollback remain unqualified.
 
 ## Git and Studio configuration
 

@@ -1,6 +1,10 @@
-# Protected recovery: live journey
+# Historical protected recovery proof
 
-Live proof for honua-devops#191, carrying honua-release#321 box 3. It runs against a booted honua-server candidate whose protected activation is real. The server itself:
+This archived proof records the protected recovery journey for honua-devops#191
+and honua-release#321 box 3. The harness boots the exact Server image recorded by
+the nightly-80e23be receipt. Its per-run key-ring certificate matches that
+historical image. First-release managed key custody requires separate evidence.
+The historical server:
 
 - launches the workload replicas through the host container runtime (`honua-yarp-rolling`);
 - swaps its embedded proxy at cutover;
@@ -22,7 +26,7 @@ The harness only injects faults and records what the server, the replicas and th
 
 ```bash
 export PROOF_WORK=/path/outside/the/repo/proof-work
-PROOF_SERVER_IMAGE=ghcr.io/honua-io/honua-server@sha256:9869f044b1c5d0de15aef6c87cc3d60383037ee9a4346d08bb9c83f2c56cc176 certification/protected-recovery/boot.sh up
+certification/protected-recovery/boot.sh up
 
 # Server journey. Each cell takes 1-2 minutes; split the list across invocations as needed.
 python3 certification/protected-recovery/journey.py --work "$PROOF_WORK" --out part1.json \

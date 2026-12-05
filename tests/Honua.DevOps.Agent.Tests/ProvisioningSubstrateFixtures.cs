@@ -34,6 +34,31 @@ internal static class ProvisioningSubstrateFixtures
 
     internal static string TerraformOutputJson => ReadFixture(Path.Combine("documents", "terraform-output.json"));
 
+    internal const string KeyRingWrappingKeyArn =
+        "arn:aws:kms:us-east-1:123456789012:key/10101010-2020-3030-4040-505050505050";
+
+    internal const string ConnectionWrappingKeyArn =
+        "arn:aws:kms:us-east-1:123456789012:key/90909090-8080-7070-6060-505050505050";
+
+    internal static string ManagedKeyCustodyInput => JsonSerializer.Serialize(
+        new AwsManagedKeyCustody(KeyRingWrappingKeyArn, ConnectionWrappingKeyArn));
+
+    internal static string WithManagedKeyCustody(string outputJson, string connectionKeyArn = ConnectionWrappingKeyArn)
+    {
+        JsonNode output = JsonNode.Parse(outputJson)!;
+        foreach (string name in new[] { "deployment_contract", "operations_contract" })
+        {
+            output[name]!["value"]![AwsManagedKeyCustody.OutputName] = new JsonObject
+            {
+                ["provider"] = "aws-kms",
+                ["key_ring_key_arn"] = KeyRingWrappingKeyArn,
+                ["connection_key_arn"] = connectionKeyArn
+            };
+        }
+        return output.ToJsonString();
+    }
+
+
     internal static string OperatorContractSchemaJson => ReadFixture(Path.Combine("contracts", "operator-contract.v2.schema.json"));
 
     internal static string ExactPlanSchemaJson => ReadFixture(Path.Combine("contracts", "terraform-exact-plan.v1.schema.json"));
@@ -273,6 +298,13 @@ internal sealed class TerraformTestRoot : IDisposable
             System.IO.Path.Combine(AwsRoot, "terraform.tfvars"),
             "# fixture: real secrets are never used\n");
 
+        if (rootName is "aws" or "aws-serverless")
+        {
+            File.WriteAllText(
+                System.IO.Path.Combine(AwsRoot, AwsManagedKeyCustody.ConfigurationFileName),
+                ProvisioningSubstrateFixtures.ManagedKeyCustodyInput);
+        }
+
         if (withProviderLock)
         {
             File.WriteAllText(
@@ -412,7 +444,8 @@ internal sealed class FakeSubstrateRunner : IProvisioningProcessRunner
 
     internal string ShowOutput { get; set; } = TerraformShowOutput;
 
-    internal string TerraformOutputJson { get; set; } = ProvisioningSubstrateFixtures.TerraformOutputJson;
+    internal string TerraformOutputJson { get; set; } =
+        ProvisioningSubstrateFixtures.WithManagedKeyCustody(ProvisioningSubstrateFixtures.TerraformOutputJson);
 
     // Keep the original fixture property names as aliases because the receipt-binding
     // tests mutate them directly; the lineage substitutions use the clearer document

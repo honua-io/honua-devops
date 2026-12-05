@@ -53,7 +53,8 @@ internal sealed partial class HonuaOperationsToolkit
         "alb_deletion_protection",
         "alb_access_logs_enabled",
         "alb_access_logs_force_destroy",
-        "tags"
+        "tags",
+        AwsManagedKeyCustody.InputName
     };
 
     // Closed operator roster. Not the unshipped analysis profile or esri-gp
@@ -146,6 +147,12 @@ internal sealed partial class HonuaOperationsToolkit
                 ["Terraform init writes local provider metadata even when cloud state is not mutated."]);
         }
 
+        if (canonicalStack == "aws-eks" && normalizedAction != "destroy")
+            return ProvisioningRefusal(
+                "managed-key-custody-unqualified",
+                "Fresh native EKS provisioning has no qualified managed key custody path.",
+                ["Choose the AWS ECS or Lambda root configured with managed key custody."], []);
+
         // The `terraform` executable is a runtime prerequisite this process does not ship.
         // Checking for it up front turns an opaque "process did not start" Win32 failure
         // into an actionable refusal — notably for the published MCP container, whose
@@ -186,9 +193,12 @@ internal sealed partial class HonuaOperationsToolkit
         }
 
         Dictionary<string, object?> variables;
+        AwsManagedKeyCustody? custody = null;
         try
         {
             variables = ParseProvisioningVariables(canonicalStack, variablesJson);
+            if (canonicalStack is "aws-ecs" or "aws-lambda")
+                custody = AwsManagedKeyCustody.BindInput(terraformRoot, variables, normalizedAction);
         }
         catch (InvalidOperationException exception)
         {
@@ -257,7 +267,7 @@ internal sealed partial class HonuaOperationsToolkit
                         [normalizedAction == "destroy" ? "Destroy can permanently remove data." : "Apply creates or changes billable cloud resources."]);
                 }
 
-                if ((runtime.RuntimeKind != "aws-ecs" && savedPlan!.Manifest.VariablesDigest is null) ||
+                if (((normalizedAction == "apply" || runtime.RuntimeKind != "aws-ecs") && savedPlan!.Manifest.VariablesDigest is null) ||
                     savedPlan!.Manifest.VariablesDigest is { } reviewedVariables && reviewedVariables != ComputeVariablesDigest(variables))
                     return ProvisioningRefusal("idempotency-conflict", "The apply arguments do not match the exact variables reserved by the reviewed saved plan.", [], []);
 
@@ -267,7 +277,7 @@ internal sealed partial class HonuaOperationsToolkit
                     savedPlan!,
                     approvalReceipt!,
                     approvalReceiptJson,
-                    normalizedAction,
+                    (normalizedAction, custody),
                     cancellationToken);
             }
         }
@@ -1541,7 +1551,7 @@ internal sealed partial class HonuaOperationsToolkit
         if (document.RootElement.ValueKind != JsonValueKind.Object) throw new InvalidOperationException("variablesJson must be an object.");
         var variables = new Dictionary<string, object?>(StringComparer.Ordinal)
         {
-            ["environment"] = DefaultProvisioningEnvironment, ["lambda_alias_name"] = "live", ["redis_enabled"] = true,
+            ["environment"] = DefaultProvisioningEnvironment, ["lambda_alias_name"] = "live", ["redis_enabled"] = false,
             ["db_publicly_accessible"] = false, ["skip_migrations"] = true, ["image_repository_policy_mode"] = "reuse"
         };
         var names = new HashSet<string>(StringComparer.Ordinal);
@@ -1550,15 +1560,15 @@ internal sealed partial class HonuaOperationsToolkit
             if (!names.Add(property.Name)) throw new InvalidOperationException("Duplicate Lambda variables are not accepted.");
             variables[property.Name] = property.Name switch
             {
-                "region" or "environment" or "name_prefix" or "tags" => ValidateVariable(property.Name, property.Value),
+                "region" or "environment" or "name_prefix" or "tags" or AwsManagedKeyCustody.InputName => ValidateVariable(property.Name, property.Value),
                 "honua_image_uri" => ValidateLambdaImage(property.Value),
                 "migration_image" => ValidateLambdaImage(property.Value),
                 "migration_packaged_manifest_sha256" or "migration_target_locator_sha256" =>
                     ValidateString(property.Name, property.Value, new Regex("^[0-9a-f]{64}$", RegexOptions.CultureInvariant)),
                 "lambda_alias_name" => ValidateString(property.Name, property.Value, new Regex("^[A-Za-z_][A-Za-z0-9_-]{0,63}$", RegexOptions.CultureInvariant)),
                 "image_repository_policy_mode" => ValidateChoice(property.Name, property.Value, "reuse"),
-                "redis_enabled" or "skip_migrations" => ValidateExactBoolean(property.Name, property.Value, true),
-                "db_publicly_accessible" => ValidateExactBoolean(property.Name, property.Value, false),
+                "redis_enabled" or "db_publicly_accessible" => ValidateExactBoolean(property.Name, property.Value, false),
+                "skip_migrations" => ValidateExactBoolean(property.Name, property.Value, true),
                 "lambda_architectures" => ValidateLambdaArchitecture(property.Value),
                 _ => throw new InvalidOperationException("The variable is outside the non-secret Lambda small-plan allowlist.")
             };
@@ -1751,8 +1761,10 @@ internal sealed partial class HonuaOperationsToolkit
                 throw new InvalidOperationException("variablesJson must be a JSON object.");
             }
 
+            var seenVariables = new HashSet<string>(StringComparer.Ordinal);
             foreach (JsonProperty property in document.RootElement.EnumerateObject())
             {
+                if (!seenVariables.Add(property.Name)) throw new InvalidOperationException("Duplicate ECS variables are not accepted.");
                 if (SecretVariableNames.Contains(property.Name))
                 {
                     throw new InvalidOperationException($"Variable `{property.Name}` is secret-shaped and must be supplied out-of-band.");
@@ -1818,6 +1830,7 @@ internal sealed partial class HonuaOperationsToolkit
     {
         return name switch
         {
+            AwsManagedKeyCustody.InputName => AwsManagedKeyCustody.ReadInput(value),
             "region" => ValidateString(name, value, RegionPattern),
             "environment" => ValidateEnvironment(value),
             "name_prefix" => ValidateString(name, value, NamePrefixPattern),
@@ -1987,14 +2000,11 @@ internal sealed partial class HonuaOperationsToolkit
             return true;
         }
 
-        if (stack == "aws-lambda")
-            return !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("TF_VAR_honua_admin_password"));
         if (stack == "aws-eks")
             return new[] { "TF_VAR_db_connection_secret_arn", "TF_VAR_admin_password_secret_arn",
                 "TF_VAR_master_key_secret_arn" }.All(name =>
                 !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(name)));
-        return !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("TF_VAR_honua_admin_password"))
-            && !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("TF_VAR_honua_connection_encryption_master_key"));
+        return !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("TF_VAR_honua_admin_password"));
     }
 
     private async Task<OperationResponse> ApplySavedPlanAsync(
@@ -2003,9 +2013,10 @@ internal sealed partial class HonuaOperationsToolkit
         SavedTerraformPlan savedPlan,
         ProvisionApprovalReceipt approvalReceipt,
         string approvalReceiptJson,
-        string action,
+        (string Action, AwsManagedKeyCustody? Custody) admission,
         CancellationToken cancellationToken)
     {
+        string action = admission.Action;
         IProvisioningProcessRunner runner = provisioningProcessRunner ?? SystemProvisioningProcessRunner.Instance;
         if (savedPlan.Manifest.Stack == "aws-ecs")
         {
@@ -2177,16 +2188,11 @@ internal sealed partial class HonuaOperationsToolkit
                 {
                     return contractRefusal;
                 }
-                if (!string.Equals(operatorContract!.ContractDigest, receipt.OutputContractDigest, StringComparison.Ordinal))
+                OperationResponse? bindingRefusal = ValidateAppliedOperatorContract(operatorContract!,
+                    (admission.Custody, receipt.OutputContractDigest), steps);
+                if (bindingRefusal is not null)
                 {
-                    return new OperationResponse(
-                        Status: "operator-contract-receipt-mismatch",
-                        Summary: "The current operator contract does not match the contract recorded by the approved execution.",
-                        Findings: ["No provisioning state or install-handoff authority was recorded."],
-                        Actions: ["Inspect remote state for an intervening deployment before producing a new plan."],
-                        ValidationChecks: ["operator contract failed its execution-receipt digest check"],
-                        Risks: ["The mutation ran, but the subsequently read outputs cannot establish its handoff identity."],
-                        BackendSteps: steps);
+                    return bindingRefusal;
                 }
             }
 
@@ -2338,6 +2344,37 @@ internal sealed partial class HonuaOperationsToolkit
             // the original plan and refuse a second apply. The hourly cleanup sweep removes
             // expired protected plans.
         }
+    }
+
+    private static OperationResponse? ValidateAppliedOperatorContract(
+        OperatorContract contract,
+        (AwsManagedKeyCustody? Custody, string? OutputDigest) expected,
+        List<OperationBackendStep> steps)
+    {
+        if (contract.KeyCustody != expected.Custody)
+        {
+            return new OperationResponse(
+                Status: "operator-contract-custody-mismatch",
+                Summary: "Terraform outputs do not report the exact managed key custody from the reviewed plan.",
+                Findings: ["No provisioning state or install-handoff authority was recorded."],
+                Actions: ["Inspect the current Terraform outputs and the approved plan."],
+                ValidationChecks: ["operator contract failed managed key custody binding"],
+                Risks: ["The mutation ran, but the subsequently read outputs cannot establish its handoff identity."],
+                BackendSteps: steps);
+        }
+        if (!string.Equals(contract.ContractDigest, expected.OutputDigest, StringComparison.Ordinal))
+        {
+            return new OperationResponse(
+                Status: "operator-contract-receipt-mismatch",
+                Summary: "The current operator contract does not match the contract recorded by the approved execution.",
+                Findings: ["No provisioning state or install-handoff authority was recorded."],
+                Actions: ["Inspect remote state for an intervening deployment before producing a new plan."],
+                ValidationChecks: ["operator contract failed its execution-receipt digest check"],
+                Risks: ["The mutation ran, but the subsequently read outputs cannot establish its handoff identity."],
+                BackendSteps: steps);
+        }
+
+        return null;
     }
 
     /// <summary>

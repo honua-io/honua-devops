@@ -76,12 +76,12 @@ internal static class CapabilityToolset
                 (string customerRequirements, string scaleProfile, string complianceNeeds, string budgetProfile, string preferredCloud, bool? enableRedis = null, bool customDomain = false, bool enableGpBatch = false)
                     => toolkit.AnalyzeCustomerRequirementsAsync(customerRequirements, scaleProfile, complianceNeeds, budgetProfile, preferredCloud, enableRedis: enableRedis, customDomain: customDomain, enableGpBatch: enableGpBatch),
                 "analyze_customer_requirements",
-                "Analyze customer requirements and generate deployment recommendations."),
+                "Analyze customer requirements and generate deployment recommendations. Fresh deployments keep shared state in PostgreSQL. Omit enableRedis or set it to false."),
             CreateTool(
                 (string environment, bool enableWaf, bool useNginxProxy, bool enableEdgeRateLimiting, string trafficProfile, string riskTolerance, bool? enableRedis = null, bool customDomain = false, bool enableGpBatch = false)
                     => toolkit.RecommendDeploymentTopologyAsync(environment, enableWaf, useNginxProxy, enableEdgeRateLimiting, trafficProfile, riskTolerance, enableRedis: enableRedis, customDomain: customDomain, enableGpBatch: enableGpBatch),
                 "recommend_deployment_topology",
-                "Recommend deployment topology options including WAF, ingress, and edge rate limiting."),
+                "Recommend deployment topology options including WAF, ingress, and edge rate limiting. Fresh deployments keep shared state in PostgreSQL. Omit enableRedis or set it to false."),
             CreateTool(
                 (string ticketId, string severity, string environment, string symptoms, string requestedAction, string allowedAccessMode, int ttlMinutes, bool rollbackExpected, string attachedEvidence)
                     => toolkit.TriageSupportTicketAsync(ticketId, severity, environment, symptoms, requestedAction, allowedAccessMode, ttlMinutes, rollbackExpected, attachedEvidence),

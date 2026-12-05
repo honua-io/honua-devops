@@ -56,9 +56,14 @@ honua-iac producer. `terraform-output.json` is its generated
 `valid-aws-ecs-small.json`. The `valid-aws-cert-credential-free.json` and
 `invalid-*` operator documents are verbatim copies of that producer's fixtures.
 The negative fixtures prove old/mixed contract versions, task IAM roles, direct
-artifact storage and missing credential declarations are refused. The exact producer revision is `b5c07d39a19e01883983c1af7a13ae4eb450f13a`
-(honua-iac PR #253). The copied v2 schema SHA-256 is
-`0fa4492b33a5df397fed3ff72aa8e2efa54f53b30981df942aaf44a98cd6bc50`.
+artifact storage and missing credential declarations are refused. The documents
+retain producer revision `b5c07d39a19e01883983c1af7a13ae4eb450f13a`
+(honua-iac PR #253). The v2 schema includes the managed key custody projections
+from producer revision `8216c3abba6d5278111afb5c986d34873b86b2e7`
+(honua-iac PR #621). Its SHA-256 is
+`e4d71e514c5ef210df57aa9bff01a63315b9c3dfb156a61dce64f31f4a885e23`.
+DevOps orchestration tests overlay synthetic KMS key ARNs on fake Terraform
+responses to exercise that projection. The captured documents are unchanged.
 
 ## Lambda ordinary-root producer shape (2026-10-18)
 

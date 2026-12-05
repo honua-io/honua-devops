@@ -595,14 +595,17 @@ supplies a short-lived assumed-role session for its `role_arn`. The operator
 never creates identities or keys, and refuses root, IAM users and other roles.
 Do not supply the contract or credentials as model tool arguments.
 
-Intake and recommendation return the typed `topology` tuple. Their optional
-`enableRedis` (default `true` only on the Lambda runtime), `customDomain` and
-`enableGpBatch` inputs describe advisory intent; `enableWaf` remains the recommendation's WAF input. Provisioning derives the
-actual ECS tuple from validated variables, with WAF and GP Batch disabled in this
-preset, and requires an exact match with the administrator's contract. The
-launcher must also configure the root's workload permissions boundary from the
-bootstrap's `workload_permissions_boundary_arn`, using trusted out-of-band
-Terraform inputs. It does not give the operator permission to bootstrap IAM.
+Intake and recommendation return a typed `topology` tuple with `redis=false`
+for fresh deployments. Omit `enableRedis` or set it to `false`. An explicit
+`true` returns `unsupported-redis-topology`. The optional `customDomain` and
+`enableGpBatch` describe advisory intent. `enableWaf` remains the recommendation's
+WAF input. Fresh Lambda plans set `redis_enabled=false` and reject other values.
+Provisioning derives the ECS tuple from validated variables, with WAF and GP
+Batch disabled in this preset, and requires an exact match with the
+administrator's contract. The launcher must also configure the root's workload
+permissions boundary from the bootstrap's `workload_permissions_boundary_arn`,
+using trusted out-of-band Terraform inputs. It does not give the operator
+permission to bootstrap IAM.
 
 The plan returns `topology` and `deployIdentity` (exact `role_arn`,
 `contract_sha256`, `actions_by_service`) alongside `approvalRequest` and its plan

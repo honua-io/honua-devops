@@ -198,6 +198,21 @@ public sealed class InstallHonuaTests
     }
 
     [Fact]
+    public async Task FreshEcsInstallRefusesRedisBeforeIntakeAndTerraform()
+    {
+        using TerraformTestRoot root = new();
+        using var handler = new TestHttpMessageHandler(_ => TestHttpMessageHandler.JsonOk(new { }));
+        using BackendGateway gateway = ProvisioningSubstrateFixtures.CreateGateway(handler);
+        FakeSubstrateRunner runner = new();
+        string variables = Variables[..^1] + ""","redis_enabled":true}""";
+        OperationResponse result = await Toolkit(root, gateway, runner).InstallHonuaAsync(Guid.NewGuid().ToString("n"),
+            customerRequirements: "GIS portal", stack: "aws-ecs", variablesJson: variables);
+        Assert.Equal("variables-invalid", result.Status);
+        Assert.Empty(handler.CapturedRequests);
+        Assert.Empty(runner.Calls);
+    }
+
+    [Fact]
     public async Task FirstInstallWithoutAnExistingServerRetainsAdvisoryFailuresAndStopsAtPlanReview()
     {
         using TerraformTestRoot root = new();
