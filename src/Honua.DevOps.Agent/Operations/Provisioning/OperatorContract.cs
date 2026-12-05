@@ -44,6 +44,7 @@ internal sealed record OperatorContract(
     string Partition,
     string? ImageDigest)
 {
+    internal AwsManagedKeyCustody? KeyCustody { get; init; }
     internal ProvisionedRuntimeFacts? RuntimeFacts { get; init; }
     internal string? Runtime { get; init; }
     internal string? StackId { get; init; }
@@ -214,6 +215,14 @@ internal sealed record OperatorContract(
                 return false;
             }
 
+            var deploymentCustody = AwsManagedKeyCustody.ReadProjection(deployment);
+            var operationsCustody = AwsManagedKeyCustody.ReadProjection(operations);
+            if (!deploymentCustody.Valid || !operationsCustody.Valid || deploymentCustody.Custody != operationsCustody.Custody)
+            {
+                error = "Deployment and operations contracts must agree on the exact managed key custody.";
+                return false;
+            }
+
             JsonElement platform = identity.GetProperty("platform");
             contract = new OperatorContract(
                 SchemaVersion: ExpectedSchemaVersion,
@@ -237,6 +246,7 @@ internal sealed record OperatorContract(
                 Partition: ReadString(platform, "partition") ?? string.Empty,
                 ImageDigest: ReadString(identity, "image_digest"))
             {
+                KeyCustody = deploymentCustody.Custody,
                 Runtime = ReadString(deployment.GetProperty("stack"), "runtime"),
                 StackId = ReadString(deployment.GetProperty("stack"), "id"),
                 Environment = ReadString(deployment.GetProperty("stack"), "environment"),

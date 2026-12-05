@@ -31,6 +31,16 @@ internal sealed partial class HonuaOperationsToolkit
                         var requestedVariables = ParseProvisioningVariables(NormalizeToken(stack), variablesJson);
                         requestedEnvironment = (string)requestedVariables["environment"]!;
                         requestedVariablesDigest = ComputeVariablesDigest(requestedVariables);
+                        if (completed!.Stack == NormalizeToken(stack) && completed.Stack is ("aws-ecs" or "aws-lambda") &&
+                            completed.VariablesDigest != requestedVariablesDigest &&
+                            !requestedVariables.ContainsKey(AwsManagedKeyCustody.InputName) &&
+                            ProvisioningStackCatalog.TryResolve(completed.Stack, out ProvisioningStack? registered) &&
+                            TryResolveSubstrate(out TerraformExactSubstrate? substrate, out _))
+                        {
+                            string root = substrate!.ResolveQualifiedRoot(registered!.TerraformRootName);
+                            AwsManagedKeyCustody.BindInput(root, requestedVariables, completed.Action);
+                            requestedVariablesDigest = ComputeVariablesDigest(requestedVariables);
+                        }
                     }
                     catch (InvalidOperationException)
                     {

@@ -10,10 +10,11 @@ provide protection.
 
 ## Qualified target configuration
 
-Use a server containing honua-server#5004: the sealed actor and tenant bind every
-caller, including platform administrators. Qualify the installed backend with
-`certification/protected-recovery/` before enabling this profile. The proof target
-is `SelfHostedRolling` / `honua-yarp-rolling`; it does not qualify another backend.
+Use a server containing honua-server#5004 so the sealed actor and tenant bind
+every caller, including platform administrators. The archived
+`certification/protected-recovery/` proof exercised `SelfHostedRolling` /
+`honua-yarp-rolling` on its pinned Server revision. Enable this profile only
+after qualifying the installed backend and Server revision.
 
 Configure DevOps for that target with:
 
@@ -239,9 +240,9 @@ Delivered so far:
 - [#196](https://github.com/honua-io/honua-devops/pull/196): recovery the server could not prove.
 - [#197](https://github.com/honua-io/honua-devops/pull/197): the server-enforced recovery fence and initial live journey below.
 
-### Live journey
+### Historical live journey
 
-Operator ruling A: proofs run on the newest imaged trunk nightly.
+The original proof ran on the trunk nightly available at the time.
 
 - **Image:** `ghcr.io/honua-io/honua-server:nightly-d1fc139`.
 - **Trunk:** `d1fc139a64ce33c817bd927bacb2103714221515`.
@@ -249,7 +250,7 @@ Operator ruling A: proofs run on the newest imaged trunk nightly.
 - **Contains:** #4963.
 - **Developed on:** `nightly-2cc2213` (index `sha256:61e06ef3...`). No deploy-surface change separates the two.
 
-`certification/protected-recovery/` boots that image against PostGIS and Redis. It has one `SelfHostedRolling` target on `honua-yarp-rolling`: a real protected activation where the server launches the workload replicas, swaps its embedded proxy at cutover, and retains the prior replica through the observation window. Faults are injected through a Prometheus query stub.
+The original harness booted that image against PostGIS and Redis. It had one `SelfHostedRolling` target on `honua-yarp-rolling`: a real protected activation where the server launches the workload replicas, swaps its embedded proxy at cutover, and retains the prior replica through the observation window. Faults are injected through a Prometheus query stub.
 
 The prior and candidate workloads are distinct immutable image ids. Traffic is read through the server's own proxy route. Receipts, with every request, response and phase transition:
 
@@ -372,6 +373,7 @@ drives the journey with free text that contains none of the legacy tokens.
 
 `ServerOwnedRecoveryTests` covers the retained-window `RolledBack` shapes observed live.
 
-The live evidence is `ProtectedRecoveryLiveJourneyTests`. It is opt-in, via
-`HONUA_DEVOPS_LIVE_PROTECTED_RECOVERY=true` against `certification/protected-recovery/boot.sh`,
-and never runs in CI.
+`ProtectedRecoveryLiveJourneyTests` can reproduce the archived nightly-80e23be
+receipt with `HONUA_DEVOPS_LIVE_PROTECTED_RECOVERY=true` against the pinned image
+in `certification/protected-recovery/boot.sh`. First-release managed key custody
+requires separate live evidence.

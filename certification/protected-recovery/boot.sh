@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Boots an isolated honua-server candidate whose self-hosted rolling deploy
+# Boots the historical honua-server image whose self-hosted rolling deploy
 # backend (honua-yarp-rolling) owns a real protected activation: it launches
 # workload replicas through the host's container runtime, swaps its embedded
 # proxy at cutover, retains the prior replica through the post-activation
@@ -16,8 +16,7 @@ set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 work="${PROOF_WORK:?set PROOF_WORK to a private directory outside the repository}"
-# `up` records the image so a `restart` (the controller-crash fault) boots the same candidate.
-image="${PROOF_SERVER_IMAGE:-$(cat "$work/image" 2>/dev/null || echo ghcr.io/honua-io/honua-server@sha256:9869f044b1c5d0de15aef6c87cc3d60383037ee9a4346d08bb9c83f2c56cc176)}"
+readonly image='ghcr.io/honua-io/honua-server@sha256:9869f044b1c5d0de15aef6c87cc3d60383037ee9a4346d08bb9c83f2c56cc176'
 prefix="${PROOF_PREFIX:-devops191}"
 port="${PROOF_SERVER_PORT:-19191}"
 active_port="${PROOF_ACTIVE_PORT:-19181}"
@@ -27,7 +26,6 @@ pg="${prefix}-postgres"
 redis="${prefix}-redis"
 stub="${prefix}-telemetry"
 server="${prefix}-server"
-docker_cli="$(readlink -f "$(command -v docker)")"
 
 down() {
   docker rm -f "$server" "$stub" "$redis" "$pg" >/dev/null 2>&1 || true
@@ -48,6 +46,8 @@ wait_ready() {
 }
 
 start_server() {
+  local docker_cli
+  docker_cli="$(readlink -f "$(command -v docker)")"
   docker rm -f "$server" >/dev/null 2>&1 || true
   # The backend drives `docker run/ps/rm` itself, so the server gets the host
   # runtime's CLI and socket. Replicas publish on the host; the server reaches
@@ -167,8 +167,20 @@ ENV
 }
 
 case "${1:-}" in
-  up) up ;;
-  restart) start_server ;;
+  up|restart)
+    if [ "${PROOF_SERVER_IMAGE:-$image}" != "$image" ]; then
+      echo "This historical recovery fixture requires its pinned Server image." >&2
+      exit 2
+    fi
+    if [ "$1" = "up" ]; then
+      up
+    elif [ -f "$work/image" ] && [ "$(cat "$work/image")" = "$image" ]; then
+      start_server
+    else
+      echo "The prior run must use the pinned historical Server image." >&2
+      exit 2
+    fi
+    ;;
   down) down ;;
   *) echo "usage: $0 up|restart|down" >&2; exit 2 ;;
 esac

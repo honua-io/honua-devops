@@ -168,7 +168,7 @@ public sealed class PrivatePlanHostEvidenceTests
     }
 
     [Fact]
-    public async Task NativeEksGeneratedSecretReferencesPermitExactProtectedHostExport()
+    public async Task NativeEksReviewedCleanupPlanPermitsExactProtectedHostExport()
     {
         if (!PrivatePlanHostEvidence.IsSupportedHost) return;
         using TerraformTestRoot root = new(rootName: "aws-eks-native");
@@ -176,18 +176,18 @@ public sealed class PrivatePlanHostEvidenceTests
         FakeSubstrateRunner runner = new();
         using BackendGateway gateway = ProvisioningSubstrateFixtures.CreateGateway();
         OperationRuntime runtime = ProvisioningSubstrateFixtures.CreateRuntime(
-            root.Path, ExecutionMode.Plan, ExecutionTier.Plan) with
+            root.Path, ExecutionMode.Execute, ExecutionTier.BreakGlass) with
         {
             RuntimeKind = "aws-eks", RuntimeBackend = "honua-kubernetes-deployment",
             DeployTargetId = "eks-dev", ServerTargetId = "server-eks-dev",
             TerraformDeploymentTargets = ["eks"]
         };
-        HonuaOperationsToolkit toolkit = new(runtime, gateway, provisioningProcessRunner: runner);
+        HonuaOperationsToolkit toolkit = new(runtime, gateway, ProvisioningSubstrateFixtures.DirectAllowedPolicy(), provisioningProcessRunner: runner);
 
         OperationResponse plan = await toolkit.ProvisionInfrastructureAsync(
-            "aws-eks", "small", "plan", NativeEksVariables, false, string.Empty);
+            "aws-eks", "small", "destroy", NativeEksVariables, false, string.Empty);
 
-        Assert.Equal("terraform-plan-ready", plan.Status);
+        Assert.Equal("terraform-destroy-plan-ready", plan.Status);
         Assert.Contains(plan.Findings, finding => finding.Contains("Protected host evidence: eligible", StringComparison.Ordinal));
         string planPath = Assert.Single(runner.Calls, call => call.Operation == "terraform-exact-plan.sh")
             .Option("--plan-out")!;
@@ -229,7 +229,7 @@ public sealed class PrivatePlanHostEvidenceTests
     }
 
     [Fact]
-    public async Task NativeEksEligibleInputMismatchRefusesPlanAndDeletesUnapprovableDirectory()
+    public async Task NativeEksCleanupInputMismatchRefusesPlanAndDeletesUnapprovableDirectory()
     {
         if (!PrivatePlanHostEvidence.IsSupportedHost) return;
         using TerraformTestRoot root = new(rootName: "aws-eks-native");
@@ -237,16 +237,16 @@ public sealed class PrivatePlanHostEvidenceTests
         FakeSubstrateRunner runner = new() { PreservePlanInputMismatch = true };
         using BackendGateway gateway = ProvisioningSubstrateFixtures.CreateGateway();
         OperationRuntime runtime = ProvisioningSubstrateFixtures.CreateRuntime(
-            root.Path, ExecutionMode.Plan, ExecutionTier.Plan) with
+            root.Path, ExecutionMode.Execute, ExecutionTier.BreakGlass) with
         {
             RuntimeKind = "aws-eks", RuntimeBackend = "honua-kubernetes-deployment",
             DeployTargetId = "eks-dev", ServerTargetId = "server-eks-dev",
             TerraformDeploymentTargets = ["eks"]
         };
-        HonuaOperationsToolkit toolkit = new(runtime, gateway, provisioningProcessRunner: runner);
+        HonuaOperationsToolkit toolkit = new(runtime, gateway, ProvisioningSubstrateFixtures.DirectAllowedPolicy(), provisioningProcessRunner: runner);
 
         OperationResponse result = await toolkit.ProvisionInfrastructureAsync(
-            "aws-eks", "small", "plan", NativeEksVariables, false, string.Empty);
+            "aws-eks", "small", "destroy", NativeEksVariables, false, string.Empty);
 
         Assert.Equal("exact-plan-input-mismatch", result.Status);
         string planPath = Assert.Single(runner.Calls, call => call.Operation == "terraform-exact-plan.sh")
@@ -256,11 +256,9 @@ public sealed class PrivatePlanHostEvidenceTests
     }
 
     [Theory]
-    [InlineData("db_connection_secret_arn", "")]
-    [InlineData("admin_password_secret_arn", "arn:aws:secretsmanager:us-west-2:123456789012:secret:bad*")]
-    [InlineData("master_key_secret_arn", "arn:aws:secretsmanager:us-east-1:123456789012:secret:other")]
-    public async Task NativeEksMissingOrMalformedGeneratedReferencesCannotBypassSecretRequirement(
-        string name, string value)
+    [InlineData("plan")]
+    [InlineData("apply")]
+    public async Task NativeEksHistoricalInputsCannotAuthorizeFreshProvisioning(string action)
     {
         using TerraformTestRoot root = new(rootName: "aws-eks-native");
         File.Delete(Path.Combine(root.AwsRoot, "terraform.tfvars"));
@@ -274,14 +272,10 @@ public sealed class PrivatePlanHostEvidenceTests
             TerraformDeploymentTargets = ["eks"]
         };
         HonuaOperationsToolkit toolkit = new(runtime, gateway, provisioningProcessRunner: runner);
-        JsonNode variables = JsonNode.Parse(NativeEksVariables)!;
-        if (value.Length == 0) variables.AsObject().Remove(name);
-        else variables[name] = value;
-
         OperationResponse result = await toolkit.ProvisionInfrastructureAsync(
-            "aws-eks", "small", "plan", variables.ToJsonString(), false, string.Empty);
+            "aws-eks", "small", action, NativeEksVariables, false, string.Empty);
 
-        Assert.Contains(result.Status, new[] { "variables-invalid", "secret-input-required" });
+        Assert.Equal("managed-key-custody-unqualified", result.Status);
         Assert.Empty(runner.Calls);
     }
 
