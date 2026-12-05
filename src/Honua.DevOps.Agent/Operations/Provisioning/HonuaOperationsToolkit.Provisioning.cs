@@ -1551,7 +1551,7 @@ internal sealed partial class HonuaOperationsToolkit
         if (document.RootElement.ValueKind != JsonValueKind.Object) throw new InvalidOperationException("variablesJson must be an object.");
         var variables = new Dictionary<string, object?>(StringComparer.Ordinal)
         {
-            ["environment"] = DefaultProvisioningEnvironment, ["lambda_alias_name"] = "live", ["redis_enabled"] = true,
+            ["environment"] = DefaultProvisioningEnvironment, ["lambda_alias_name"] = "live", ["redis_enabled"] = false,
             ["db_publicly_accessible"] = false, ["skip_migrations"] = true, ["image_repository_policy_mode"] = "reuse"
         };
         var names = new HashSet<string>(StringComparer.Ordinal);
@@ -1567,8 +1567,8 @@ internal sealed partial class HonuaOperationsToolkit
                     ValidateString(property.Name, property.Value, new Regex("^[0-9a-f]{64}$", RegexOptions.CultureInvariant)),
                 "lambda_alias_name" => ValidateString(property.Name, property.Value, new Regex("^[A-Za-z_][A-Za-z0-9_-]{0,63}$", RegexOptions.CultureInvariant)),
                 "image_repository_policy_mode" => ValidateChoice(property.Name, property.Value, "reuse"),
-                "redis_enabled" or "skip_migrations" => ValidateExactBoolean(property.Name, property.Value, true),
-                "db_publicly_accessible" => ValidateExactBoolean(property.Name, property.Value, false),
+                "redis_enabled" or "db_publicly_accessible" => ValidateExactBoolean(property.Name, property.Value, false),
+                "skip_migrations" => ValidateExactBoolean(property.Name, property.Value, true),
                 "lambda_architectures" => ValidateLambdaArchitecture(property.Value),
                 _ => throw new InvalidOperationException("The variable is outside the non-secret Lambda small-plan allowlist.")
             };

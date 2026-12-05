@@ -1192,6 +1192,11 @@ internal sealed partial class HonuaOperationsToolkit(
         CancellationToken cancellationToken = default,
         bool? enableRedis = null, bool customDomain = false, bool enableGpBatch = false)
     {
+        if (enableRedis == true)
+        {
+            return RedisTopologyRefusal();
+        }
+
         BackendCallResult backendResult = await gateway.RequestRequirementsAnalysisAsync(
             customerRequirements,
             scaleProfile,
@@ -1226,13 +1231,16 @@ internal sealed partial class HonuaOperationsToolkit(
                 "Cost-only optimization can undercut resiliency for critical workloads."
             ])
             .Build() with { Topology = new(AdvisoryTerraformTarget,
-                enableRedis ?? AdvisoryRedisDefault, customDomain, false, enableGpBatch) };
+                false, customDomain, false, enableGpBatch) };
     }
 
     private string AdvisoryTerraformTarget => ProvisioningRuntimeProfile.Resolve(runtime.RuntimeKind).TerraformTarget;
 
-    // ECS keeps shared state in PostgreSQL only; the Lambda root still provisions Redis by default.
-    private bool AdvisoryRedisDefault => AdvisoryTerraformTarget == "lambda";
+    private static OperationResponse RedisTopologyRefusal() => new OperationResponseBuilder()
+        .Status("unsupported-redis-topology")
+        .Summary("Fresh Honua provisioning keeps shared state in PostgreSQL.")
+        .AddActions(["Omit enableRedis or set it to false."])
+        .Build();
 
     [Description("Recommend deployment topology via Honua API, including WAF, ingress, and edge rate limiting choices.")]
     public async Task<OperationResponse> RecommendDeploymentTopologyAsync(
@@ -1245,6 +1253,11 @@ internal sealed partial class HonuaOperationsToolkit(
         CancellationToken cancellationToken = default,
         bool? enableRedis = null, bool customDomain = false, bool enableGpBatch = false)
     {
+        if (enableRedis == true)
+        {
+            return RedisTopologyRefusal();
+        }
+
         BackendCallResult backendResult = await gateway.RequestTopologyRecommendationAsync(
             environment,
             enableWaf,
@@ -1277,7 +1290,7 @@ internal sealed partial class HonuaOperationsToolkit(
                 "Skipping validated template modules can introduce config drift."
             ])
             .Build() with { Topology = new(AdvisoryTerraformTarget,
-                enableRedis ?? AdvisoryRedisDefault, customDomain, enableWaf, enableGpBatch) };
+                false, customDomain, enableWaf, enableGpBatch) };
     }
 
     [Description(
