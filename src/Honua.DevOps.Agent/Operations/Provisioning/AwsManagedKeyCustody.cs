@@ -34,7 +34,7 @@ internal sealed record AwsManagedKeyCustody(
         {
             using FileStream file = File.OpenRead(path);
             var buffer = new byte[MaxConfigurationBytes + 1];
-            int length = file.ReadAtLeast(buffer, buffer.Length, throwIfEndOfStream: false);
+            int length = file.ReadAtLeast(buffer, buffer.Length, false);
             if (length > MaxConfigurationBytes) throw InvalidInput();
             using JsonDocument document = JsonDocument.Parse(buffer.AsMemory(0, length), new JsonDocumentOptions { MaxDepth = 16 });
             AwsManagedKeyCustody custody = ReadInput(document.RootElement);
