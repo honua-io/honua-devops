@@ -1,13 +1,5 @@
 {
-  "trademarkNotice": "Esri, ArcGIS, and the Esri product names used here are trademarks, registered trademarks, or service marks of Esri in the United States and other countries. They identify the products Honua is compatible with; Honua is not affiliated with, sponsored by, or endorsed by Esri.",
   "clients": [
-    {
-      "name": "ArcGIS Pro",
-      "protocols": [
-        "FeatureServer",
-        "MapServer"
-      ]
-    },
     {
       "name": "QGIS",
       "protocols": [
@@ -18,23 +10,19 @@
       ]
     },
     {
-      "name": "Power BI",
+      "name": "GDAL/OGR",
       "protocols": [
-        "OData v4"
-      ]
-    },
-    {
-      "name": "Excel",
-      "protocols": [
-        "OData v4"
+        "OGC WFS",
+        "OGC API Features",
+        "FeatureServer",
+        "MapServer",
+        "WCS"
       ]
     },
     {
       "name": "MapLibre GL JS",
       "protocols": [
-        "MVT",
-        "TileJSON",
-        "Style Endpoint"
+        "MVT"
       ]
     },
     {
@@ -48,15 +36,52 @@
     {
       "name": "Leaflet",
       "protocols": [
+        "FeatureServer",
+        "MapServer"
+      ]
+    },
+    {
+      "name": "CesiumJS",
+      "protocols": [
         "WMS",
-        "GeoJSON"
+        "WMTS",
+        "OGC API Tiles",
+        "OGC API Maps"
       ]
     },
     {
       "name": "Python (GeoPandas)",
       "protocols": [
+        "OGC WFS",
+        "OGC API Features"
+      ]
+    },
+    {
+      "name": "Python (OWSLib)",
+      "protocols": [
+        "OGC WFS",
         "OGC API Features",
-        "GeoJSON"
+        "WMS",
+        "WMTS"
+      ]
+    },
+    {
+      "name": "Python (PySTAC)",
+      "protocols": [
+        "STAC"
+      ]
+    },
+    {
+      "name": "R (sf)",
+      "protocols": [
+        "OGC WFS",
+        "OGC API Features"
+      ]
+    },
+    {
+      "name": "DuckDB",
+      "protocols": [
+        "OGC API Features"
       ]
     }
   ]

@@ -11,22 +11,10 @@ from collections import Counter
 from pathlib import Path
 
 
-# R30 permits the inventoried nominative references, but not new testing detail.
-# Store line digests rather than the text itself so this enforcement mechanism
-# does not duplicate the restricted footprint it protects.
-APPROVED_LINE_DIGESTS = Counter(
-    {
-        # Filled from the R30-reviewed inventory below. Counts preserve duplicate
-        # generated rows while allowing unrelated line-number changes.
-        "2943d9fb4da6cc52a6aed6e3971ec865b442791a9c144c7e34b52a98c3f9ca5f": 1,
-        "30034d69abb324e9d6f5412526d98120a083d3ea3559825d82734a0d1b185578": 1,
-        "343f305d8d52dd243340c80aaf74230304f7dca032cba052311860ed17d668ba": 2,
-        "8bd969baef8217d29f98ad060ba0b76efc6c479ab4bd1dbbfe4b3ce23cfe83ae": 2,
-        "ae36fbebeed2ef3a0306b6208a3cfe34a93c9775e33cb30d9d0239bc2b2a0677": 1,
-        "c1a58eaf81d1e5d6aa58664421cf5b9926bcb48b44d3ba2a0bd19ec71cdd42a2": 1,
-        "e02cbc5645c5507f4be084b394accdfec646d0011ec03cfa50891fce1c85a65e": 2,
-    }
-)
+# R30 permits only inventoried nominative references; the inventory is empty,
+# so any match fails. It holds line digests rather than text so the check does
+# not duplicate the footprint it protects.
+APPROVED_LINE_DIGESTS: Counter[str] = Counter()
 
 FOOTPRINT = re.compile(
     r"arc" r"py|arc" r"gis pro|arc" r"gispro|arc" r"gis-pro|\.ap" r"rx|\.at" r"bx",

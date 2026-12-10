@@ -7,9 +7,11 @@ This is the baseline implementation for `honua-devops#6`.
 The scoreboard consumes the existing `Honua.Server` client-pack shape:
 
 - `evidence/session.json`
-- generated GIS and BI starter artifacts from `scripts/prepare-client-compatibility-pack.sh`
+- `compatibility-results.json` with protocol-level verdicts
 
-To cover the full eight-client matrix, each pack can also carry `compatibility-results.json` with protocol-level verdicts for the automated clients and web-library targets.
+The checked-in scoreboard is generated from the honua-server Real-Client Interop Matrix nightly: each
+client's protocols take the verdict of the Docker client lane that exercises them. A failed case is
+`fail`, a skipped case is `warn`, and a protocol no lane has reported yet is `pending`.
 
 ## Generator
 
@@ -32,18 +34,21 @@ Generated outputs:
 
 ## Current Matrix Coverage
 
-The catalog covers these clients:
+The catalog lists only clients with an automated lane in honua-server:
 
 | Client |
 | --- |
-| ArcGIS Pro |
 | QGIS |
-| Power BI |
-| Excel |
+| GDAL/OGR |
 | MapLibre GL JS |
 | OpenLayers |
 | Leaflet |
+| CesiumJS |
 | Python (GeoPandas) |
+| Python (OWSLib) |
+| Python (PySTAC) |
+| R (sf) |
+| DuckDB |
 
 Each client maps to the protocol subset that matters for that client rather than pretending all clients consume all surfaces.
 
@@ -66,7 +71,3 @@ Exit code `2` means the scoreboard found a release-blocking compatibility failur
 `.github/workflows/client-compatibility-scoreboard.yml` runs on pull requests and pushes to `trunk`. It generates the scoreboard only when `compatibility/releases` contains packs; otherwise it publishes the checked-in scoreboard, and it refuses to upload a matrix with no releases. It deploys the HTML scoreboard to GitHub Pages when `HONUA_DEPLOY_PAGES` is true.
 
 That gives the repo a public scoreboard page, JSON feed, RSS feed, and badge artifact without needing a separate publishing service for the initial baseline.
-
-Esri, ArcGIS, and the Esri product names used here are trademarks, registered trademarks, or service
-marks of Esri in the United States and other countries. They identify the products Honua is compatible
-with; Honua is not affiliated with, sponsored by, or endorsed by Esri.
