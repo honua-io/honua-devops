@@ -1,37 +1,46 @@
 {
-  "generated_at_utc": "2026-03-08T18:24:47Z",
-  "trademarkNotice": "Esri, ArcGIS, and the Esri product names used here are trademarks, registered trademarks, or service marks of Esri in the United States and other countries. They identify the products Honua is compatible with; Honua is not affiliated with, sponsored by, or endorsed by Esri.",
+  "generated_at_utc": "2026-12-10T06:34:55Z",
   "releases": [
     {
-      "release": "2026.03.1",
-      "release_date": "2026-03-08",
+      "release": "2026.12.09-nightly",
+      "release_date": "Wed, 09 Dec 2026 22:14:50 GMT",
       "services": [
         {
-          "release": "2026.03.1",
-          "release_date": "2026-03-08",
-          "service_id": "demo-service",
-          "service_title": "Compatibility Demo",
-          "source_pack": "compatibility/releases/2026.03.1/demo-service",
+          "release": "2026.12.09-nightly",
+          "release_date": "Wed, 09 Dec 2026 22:14:50 GMT",
+          "service_id": "honua-server",
+          "service_title": "honua-server client compatibility nightly",
+          "source_pack": "honua-server Real-Client Interop Matrix nightly, 2026-12-09",
           "clients": [
             {
-              "name": "ArcGIS Pro",
-              "status": "pass",
+              "name": "QGIS",
+              "version": "",
+              "status": "fail",
+              "notes": "Real-Client Interop Matrix nightly; a skipped case counts as warn.",
               "protocols": [
                 {
-                  "name": "FeatureServer",
-                  "status": "pass"
+                  "name": "OGC WFS",
+                  "status": "warn"
                 },
                 {
-                  "name": "MapServer",
-                  "status": "pass"
+                  "name": "OGC API Features",
+                  "status": "warn"
+                },
+                {
+                  "name": "WMS",
+                  "status": "fail"
+                },
+                {
+                  "name": "WMTS",
+                  "status": "fail"
                 }
               ]
             },
             {
-              "name": "QGIS",
-              "version": "3.36",
+              "name": "GDAL/OGR",
+              "version": "",
               "status": "pass",
-              "notes": "WMTS moved from pending to pass in this release.",
+              "notes": "Real-Client Interop Matrix nightly; a skipped case counts as warn.",
               "protocols": [
                 {
                   "name": "OGC WFS",
@@ -42,356 +51,117 @@
                   "status": "pass"
                 },
                 {
-                  "name": "WMS",
+                  "name": "FeatureServer",
                   "status": "pass"
                 },
                 {
-                  "name": "WMTS",
+                  "name": "MapServer",
                   "status": "pass"
-                }
-              ]
-            },
-            {
-              "name": "Power BI",
-              "version": "2.138",
-              "status": "pass",
-              "notes": "OData v4 smoke passed.",
-              "protocols": [
+                },
                 {
-                  "name": "OData v4",
-                  "status": "pass"
-                }
-              ]
-            },
-            {
-              "name": "Excel",
-              "version": "2402",
-              "status": "pass",
-              "notes": "OData v4 smoke passed.",
-              "protocols": [
-                {
-                  "name": "OData v4",
+                  "name": "WCS",
                   "status": "pass"
                 }
               ]
             },
             {
               "name": "MapLibre GL JS",
-              "version": "4.1",
-              "status": "pass",
-              "notes": "Map rendering and tile metadata passed.",
+              "version": "",
+              "status": "warn",
+              "notes": "Real-Client Interop Matrix nightly; a skipped case counts as warn.",
               "protocols": [
                 {
                   "name": "MVT",
-                  "status": "pass"
-                },
-                {
-                  "name": "TileJSON",
-                  "status": "pass"
-                },
-                {
-                  "name": "Style Endpoint",
-                  "status": "pass"
+                  "status": "warn"
                 }
               ]
             },
             {
               "name": "OpenLayers",
-              "version": "9.1",
-              "status": "pass",
-              "notes": "WMTS added to the pass set.",
+              "version": "",
+              "status": "warn",
+              "notes": "Real-Client Interop Matrix nightly; a skipped case counts as warn.",
               "protocols": [
                 {
                   "name": "OGC API Features",
-                  "status": "pass"
+                  "status": "warn"
                 },
                 {
                   "name": "WMS",
-                  "status": "pass"
+                  "status": "warn"
                 },
                 {
                   "name": "WMTS",
-                  "status": "pass"
+                  "status": "warn"
                 }
               ]
             },
             {
               "name": "Leaflet",
-              "version": "1.9",
-              "status": "pass",
-              "notes": "WMS and GeoJSON checks passed.",
-              "protocols": [
-                {
-                  "name": "WMS",
-                  "status": "pass"
-                },
-                {
-                  "name": "GeoJSON",
-                  "status": "pass"
-                }
-              ]
-            },
-            {
-              "name": "Python (GeoPandas)",
-              "version": "0.14",
-              "status": "pass",
-              "notes": "GeoJSON and OGC API Features ingest passed.",
-              "protocols": [
-                {
-                  "name": "OGC API Features",
-                  "status": "pass"
-                },
-                {
-                  "name": "GeoJSON",
-                  "status": "pass"
-                }
-              ]
-            }
-          ]
-        }
-      ],
-      "summary": {
-        "pass": 8,
-        "pending": 0,
-        "warn": 0,
-        "fail": 0
-      },
-      "matrix": [
-        {
-          "client": "ArcGIS Pro",
-          "status": "pass",
-          "protocols": [
-            {
-              "name": "FeatureServer",
-              "status": "pass"
-            },
-            {
-              "name": "MapServer",
-              "status": "pass"
-            }
-          ]
-        },
-        {
-          "client": "QGIS",
-          "status": "pass",
-          "protocols": [
-            {
-              "name": "OGC WFS",
-              "status": "pass"
-            },
-            {
-              "name": "OGC API Features",
-              "status": "pass"
-            },
-            {
-              "name": "WMS",
-              "status": "pass"
-            },
-            {
-              "name": "WMTS",
-              "status": "pass"
-            }
-          ]
-        },
-        {
-          "client": "Power BI",
-          "status": "pass",
-          "protocols": [
-            {
-              "name": "OData v4",
-              "status": "pass"
-            }
-          ]
-        },
-        {
-          "client": "Excel",
-          "status": "pass",
-          "protocols": [
-            {
-              "name": "OData v4",
-              "status": "pass"
-            }
-          ]
-        },
-        {
-          "client": "MapLibre GL JS",
-          "status": "pass",
-          "protocols": [
-            {
-              "name": "MVT",
-              "status": "pass"
-            },
-            {
-              "name": "TileJSON",
-              "status": "pass"
-            },
-            {
-              "name": "Style Endpoint",
-              "status": "pass"
-            }
-          ]
-        },
-        {
-          "client": "OpenLayers",
-          "status": "pass",
-          "protocols": [
-            {
-              "name": "OGC API Features",
-              "status": "pass"
-            },
-            {
-              "name": "WMS",
-              "status": "pass"
-            },
-            {
-              "name": "WMTS",
-              "status": "pass"
-            }
-          ]
-        },
-        {
-          "client": "Leaflet",
-          "status": "pass",
-          "protocols": [
-            {
-              "name": "WMS",
-              "status": "pass"
-            },
-            {
-              "name": "GeoJSON",
-              "status": "pass"
-            }
-          ]
-        },
-        {
-          "client": "Python (GeoPandas)",
-          "status": "pass",
-          "protocols": [
-            {
-              "name": "OGC API Features",
-              "status": "pass"
-            },
-            {
-              "name": "GeoJSON",
-              "status": "pass"
-            }
-          ]
-        }
-      ],
-      "changed_from_previous": [
-        {
-          "client": "QGIS",
-          "protocol": "WMTS",
-          "from": "pending",
-          "to": "pass"
-        },
-        {
-          "client": "OpenLayers",
-          "protocol": "WMTS",
-          "from": "pending",
-          "to": "pass"
-        }
-      ]
-    },
-    {
-      "release": "2026.03.0",
-      "release_date": "2026-03-01",
-      "services": [
-        {
-          "release": "2026.03.0",
-          "release_date": "2026-03-01",
-          "service_id": "demo-service",
-          "service_title": "Compatibility Demo",
-          "source_pack": "compatibility/releases/2026.03.0/demo-service",
-          "clients": [
-            {
-              "name": "ArcGIS Pro",
-              "status": "pass",
-              "protocols": [
-                {
-                  "name": "FeatureServer",
-                  "status": "pass"
-                },
-                {
-                  "name": "MapServer",
-                  "status": "pass"
-                }
-              ]
-            },
-            {
-              "name": "QGIS",
-              "version": "3.36",
-              "status": "pass",
-              "notes": "OGC smoke paths passed.",
-              "protocols": [
-                {
-                  "name": "OGC WFS",
-                  "status": "pass"
-                },
-                {
-                  "name": "OGC API Features",
-                  "status": "pass"
-                },
-                {
-                  "name": "WMS",
-                  "status": "pass"
-                },
-                {
-                  "name": "WMTS",
-                  "status": "pending"
-                }
-              ]
-            },
-            {
-              "name": "Power BI",
-              "version": "2.138",
-              "status": "pass",
-              "notes": "OData v4 smoke passed.",
-              "protocols": [
-                {
-                  "name": "OData v4",
-                  "status": "pass"
-                }
-              ]
-            },
-            {
-              "name": "Excel",
-              "version": "2402",
-              "status": "pass",
-              "notes": "OData v4 smoke passed.",
-              "protocols": [
-                {
-                  "name": "OData v4",
-                  "status": "pass"
-                }
-              ]
-            },
-            {
-              "name": "MapLibre GL JS",
-              "version": "4.1",
-              "status": "pass",
-              "notes": "Map rendering and tile metadata passed.",
-              "protocols": [
-                {
-                  "name": "MVT",
-                  "status": "pass"
-                },
-                {
-                  "name": "TileJSON",
-                  "status": "pass"
-                },
-                {
-                  "name": "Style Endpoint",
-                  "status": "pass"
-                }
-              ]
-            },
-            {
-              "name": "OpenLayers",
-              "version": "9.1",
+              "version": "",
               "status": "pending",
-              "notes": "WMTS automation not wired yet.",
+              "notes": "",
               "protocols": [
+                {
+                  "name": "FeatureServer",
+                  "status": "pending"
+                },
+                {
+                  "name": "MapServer",
+                  "status": "pending"
+                }
+              ]
+            },
+            {
+              "name": "CesiumJS",
+              "version": "",
+              "status": "fail",
+              "notes": "Real-Client Interop Matrix nightly; a skipped case counts as warn.",
+              "protocols": [
+                {
+                  "name": "WMS",
+                  "status": "fail"
+                },
+                {
+                  "name": "WMTS",
+                  "status": "fail"
+                },
+                {
+                  "name": "OGC API Tiles",
+                  "status": "warn"
+                },
+                {
+                  "name": "OGC API Maps",
+                  "status": "warn"
+                }
+              ]
+            },
+            {
+              "name": "Python (GeoPandas)",
+              "version": "",
+              "status": "fail",
+              "notes": "Real-Client Interop Matrix nightly; a skipped case counts as warn.",
+              "protocols": [
+                {
+                  "name": "OGC WFS",
+                  "status": "fail"
+                },
+                {
+                  "name": "OGC API Features",
+                  "status": "pass"
+                }
+              ]
+            },
+            {
+              "name": "Python (OWSLib)",
+              "version": "",
+              "status": "pass",
+              "notes": "Real-Client Interop Matrix nightly; a skipped case counts as warn.",
+              "protocols": [
+                {
+                  "name": "OGC WFS",
+                  "status": "pass"
+                },
                 {
                   "name": "OGC API Features",
                   "status": "pass"
@@ -402,38 +172,46 @@
                 },
                 {
                   "name": "WMTS",
-                  "status": "pending"
+                  "status": "pass"
                 }
               ]
             },
             {
-              "name": "Leaflet",
-              "version": "1.9",
+              "name": "Python (PySTAC)",
+              "version": "",
               "status": "pass",
-              "notes": "WMS and GeoJSON checks passed.",
+              "notes": "Real-Client Interop Matrix nightly; a skipped case counts as warn.",
               "protocols": [
                 {
-                  "name": "WMS",
+                  "name": "STAC",
+                  "status": "pass"
+                }
+              ]
+            },
+            {
+              "name": "R (sf)",
+              "version": "",
+              "status": "pass",
+              "notes": "Real-Client Interop Matrix nightly; a skipped case counts as warn.",
+              "protocols": [
+                {
+                  "name": "OGC WFS",
                   "status": "pass"
                 },
-                {
-                  "name": "GeoJSON",
-                  "status": "pass"
-                }
-              ]
-            },
-            {
-              "name": "Python (GeoPandas)",
-              "version": "0.14",
-              "status": "pass",
-              "notes": "GeoJSON and OGC API Features ingest passed.",
-              "protocols": [
                 {
                   "name": "OGC API Features",
                   "status": "pass"
-                },
+                }
+              ]
+            },
+            {
+              "name": "DuckDB",
+              "version": "",
+              "status": "pass",
+              "notes": "Real-Client Interop Matrix nightly; a skipped case counts as warn.",
+              "protocols": [
                 {
-                  "name": "GeoJSON",
+                  "name": "OGC API Features",
                   "status": "pass"
                 }
               ]
@@ -442,16 +220,46 @@
         }
       ],
       "summary": {
-        "pass": 6,
-        "pending": 2,
-        "warn": 0,
-        "fail": 0
+        "pass": 5,
+        "pending": 1,
+        "warn": 2,
+        "fail": 3
       },
       "matrix": [
         {
-          "client": "ArcGIS Pro",
+          "client": "QGIS",
+          "status": "fail",
+          "protocols": [
+            {
+              "name": "OGC WFS",
+              "status": "warn"
+            },
+            {
+              "name": "OGC API Features",
+              "status": "warn"
+            },
+            {
+              "name": "WMS",
+              "status": "fail"
+            },
+            {
+              "name": "WMTS",
+              "status": "fail"
+            }
+          ]
+        },
+        {
+          "client": "GDAL/OGR",
           "status": "pass",
           "protocols": [
+            {
+              "name": "OGC WFS",
+              "status": "pass"
+            },
+            {
+              "name": "OGC API Features",
+              "status": "pass"
+            },
             {
               "name": "FeatureServer",
               "status": "pass"
@@ -459,12 +267,94 @@
             {
               "name": "MapServer",
               "status": "pass"
+            },
+            {
+              "name": "WCS",
+              "status": "pass"
             }
           ]
         },
         {
-          "client": "QGIS",
+          "client": "MapLibre GL JS",
+          "status": "warn",
+          "protocols": [
+            {
+              "name": "MVT",
+              "status": "warn"
+            }
+          ]
+        },
+        {
+          "client": "OpenLayers",
+          "status": "warn",
+          "protocols": [
+            {
+              "name": "OGC API Features",
+              "status": "warn"
+            },
+            {
+              "name": "WMS",
+              "status": "warn"
+            },
+            {
+              "name": "WMTS",
+              "status": "warn"
+            }
+          ]
+        },
+        {
+          "client": "Leaflet",
           "status": "pending",
+          "protocols": [
+            {
+              "name": "FeatureServer",
+              "status": "pending"
+            },
+            {
+              "name": "MapServer",
+              "status": "pending"
+            }
+          ]
+        },
+        {
+          "client": "CesiumJS",
+          "status": "fail",
+          "protocols": [
+            {
+              "name": "WMS",
+              "status": "fail"
+            },
+            {
+              "name": "WMTS",
+              "status": "fail"
+            },
+            {
+              "name": "OGC API Tiles",
+              "status": "warn"
+            },
+            {
+              "name": "OGC API Maps",
+              "status": "warn"
+            }
+          ]
+        },
+        {
+          "client": "Python (GeoPandas)",
+          "status": "fail",
+          "protocols": [
+            {
+              "name": "OGC WFS",
+              "status": "fail"
+            },
+            {
+              "name": "OGC API Features",
+              "status": "pass"
+            }
+          ]
+        },
+        {
+          "client": "Python (OWSLib)",
+          "status": "pass",
           "protocols": [
             {
               "name": "OGC WFS",
@@ -480,90 +370,40 @@
             },
             {
               "name": "WMTS",
-              "status": "pending"
-            }
-          ]
-        },
-        {
-          "client": "Power BI",
-          "status": "pass",
-          "protocols": [
-            {
-              "name": "OData v4",
               "status": "pass"
             }
           ]
         },
         {
-          "client": "Excel",
+          "client": "Python (PySTAC)",
           "status": "pass",
           "protocols": [
             {
-              "name": "OData v4",
+              "name": "STAC",
               "status": "pass"
             }
           ]
         },
         {
-          "client": "MapLibre GL JS",
+          "client": "R (sf)",
           "status": "pass",
           "protocols": [
             {
-              "name": "MVT",
+              "name": "OGC WFS",
               "status": "pass"
             },
-            {
-              "name": "TileJSON",
-              "status": "pass"
-            },
-            {
-              "name": "Style Endpoint",
-              "status": "pass"
-            }
-          ]
-        },
-        {
-          "client": "OpenLayers",
-          "status": "pending",
-          "protocols": [
             {
               "name": "OGC API Features",
               "status": "pass"
-            },
-            {
-              "name": "WMS",
-              "status": "pass"
-            },
-            {
-              "name": "WMTS",
-              "status": "pending"
             }
           ]
         },
         {
-          "client": "Leaflet",
-          "status": "pass",
-          "protocols": [
-            {
-              "name": "WMS",
-              "status": "pass"
-            },
-            {
-              "name": "GeoJSON",
-              "status": "pass"
-            }
-          ]
-        },
-        {
-          "client": "Python (GeoPandas)",
+          "client": "DuckDB",
           "status": "pass",
           "protocols": [
             {
               "name": "OGC API Features",
-              "status": "pass"
-            },
-            {
-              "name": "GeoJSON",
               "status": "pass"
             }
           ]

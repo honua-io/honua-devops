@@ -99,8 +99,8 @@ cat >"$FIXTURES_ROOT/2026.03.1/demo-service/evidence/session.json" <<'EOF'
       "status": "pass"
     },
     {
-      "name": "Power BI",
-      "version": "2.141",
+      "name": "Python (OWSLib)",
+      "version": "0.32",
       "status": "pass"
     }
   ]
@@ -130,10 +130,10 @@ cat >"$FIXTURES_ROOT/2026.03.1/demo-service/compatibility-results.json" <<'EOF'
       ]
     },
     {
-      "name": "Power BI",
+      "name": "Python (OWSLib)",
       "status": "pass",
       "protocols": [
-        { "name": "OData v4", "status": "pass" }
+        { "name": "WMS", "status": "pass" }
       ]
     }
   ]
@@ -166,7 +166,7 @@ from pathlib import Path
 path = Path(sys.argv[1])
 payload = json.loads(path.read_text(encoding="utf-8"))
 for client in payload["clients"]:
-    if client["name"] == "Power BI":
+    if client["name"] == "Python (OWSLib)":
         client["status"] = "fail"
         client["protocols"][0]["status"] = "fail"
         client["notes"] = "Injected regression for smoke coverage."
@@ -198,7 +198,7 @@ from pathlib import Path
 path = Path(sys.argv[1])
 payload = json.loads(path.read_text(encoding="utf-8"))
 for client in payload["clients"]:
-    if client["name"] == "Power BI":
+    if client["name"] == "Python (OWSLib)":
         client["status"] = "warn"
         client["protocols"][0]["status"] = "warn"
         client["notes"] = "Injected degradation for smoke coverage."
