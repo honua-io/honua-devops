@@ -42,8 +42,15 @@ cat >"$WORKDIR/evidence-live.json" <<'EOF'
   }
 }
 EOF
+cat >"$WORKDIR/scoreboard-clean.json" <<'EOF'
+{
+  "releases": [
+    { "release": "2026.06.0", "summary": { "pass": 8, "pending": 0, "warn": 0, "fail": 0 } }
+  ]
+}
+EOF
 COMPAT_TRAIN_REPOS="$TRAIN" \
-COMPAT_TRAIN_SCOREBOARD_MATRIX="$REPO_ROOT/compatibility/scoreboard/compatibility-matrix.json" \
+COMPAT_TRAIN_SCOREBOARD_MATRIX="$WORKDIR/scoreboard-clean.json" \
   "$GATE" "$WORKDIR/evidence-live.json"
 
 echo
